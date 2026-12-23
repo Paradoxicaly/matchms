@@ -2,6 +2,9 @@ import os
 from pathlib import Path
 import numpy as np
 import pytest
+from matchms import Spectrum
+from matchms.exporting import save_as_mzml
+from matchms.filtering import default_filters
 from matchms.importing import load_from_mzml
 
 
@@ -55,6 +58,23 @@ def test_load_from_mzml_2():
         "isolationwindow-isolation_window_upper_offset": 0.5,
         "precursor_mz": 445.34,
         "charge": 2,
+        "ionmode": "positive",
     }
     np.testing.assert_array_equal(spectra[0].mz, np.array([0, 2, 4, 6, 8, 10, 12, 14, 16, 18]))
     np.testing.assert_array_equal(spectra[0].intensities, np.array([20, 18, 16, 14, 12, 10, 8, 6, 4, 2]))
+
+
+@pytest.mark.parametrize("ionmode", ["positive", "negative"])
+@pytest.mark.parametrize("charge", [None, 2])
+def test_load_from_mzml_reads_scan_polarity(tmp_path, ionmode, charge):
+    """The scan polarity is kept, also when the charge state is absent or has no sign."""
+    metadata = {"precursor_mz": 200.5, "ionmode": ionmode}
+    if charge is not None:
+        metadata["charge"] = charge
+    filename = tmp_path / "polarity.mzML"
+    save_as_mzml(Spectrum(mz=np.array([100.0]), intensities=np.array([1.0]), metadata=metadata), filename)
+
+    spectrum = next(load_from_mzml(filename))
+
+    assert spectrum.get("ionmode") == ionmode
+    assert default_filters(spectrum).get("ionmode") == ionmode

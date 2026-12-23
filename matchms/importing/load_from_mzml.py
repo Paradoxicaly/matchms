@@ -50,6 +50,7 @@ def load_from_mzml(
                 mz, intensities = sort_by_mz(mz=mz, intensities=intensities)
                 flattend_metadata = _parse_metadata(pyteomics_spectrum)
                 flattend_metadata = _derive_charge_from_polarity(flattend_metadata)
+                flattend_metadata = _add_ionmode_from_scan_polarity(flattend_metadata)
                 yield Spectrum(
                     mz=mz,
                     intensities=intensities,
@@ -99,6 +100,18 @@ def _derive_charge_from_polarity(flattend_metadata):
             flattend_metadata["charge"] = -1
         if flattend_metadata["polarity"] == "+":
             flattend_metadata["charge"] = 1
+    return flattend_metadata
+
+
+def _add_ionmode_from_scan_polarity(flattend_metadata: dict) -> dict:
+    """Add the ionmode from the scan polarity.
+
+    mzML gives the polarity as a term without a value ("positive scan" or "negative scan"),
+    which would otherwise be dropped as an empty metadata entry.
+    """
+    for ionmode in ("positive", "negative"):
+        if f"{ionmode} scan" in flattend_metadata:
+            flattend_metadata.setdefault("ionmode", ionmode)
     return flattend_metadata
 
 

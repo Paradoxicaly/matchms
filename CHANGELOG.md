@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unpublished
 
 ### Fixed
+- `load_from_mzml` now sets `ionmode` from the scan polarity (`positive scan` or `negative scan`), which was dropped [#1080](https://github.com/matchms/matchms/issues/1080)
 - Corrected wrong order of mz_power and intensity_power in `CosineBlink` [#1060](https://github.com/matchms/matchms/pull/1060).
 
 ## [1.0.0] - 2026-11-19
